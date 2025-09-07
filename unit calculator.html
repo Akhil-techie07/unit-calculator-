@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Unit Converter</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #101927;
+      --text: #eaf2ff;
+      --muted: #9fb3c8;
+      --accent: #7c5cff;
+      --accent-2: #42b3ff;
+      --ring: rgba(124, 92, 255, 0.45);
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 120% -10%, rgba(66, 179, 255, 0.12), transparent 40%),
+        radial-gradient(1000px 800px at -20% 110%, rgba(124, 92, 255, 0.10), transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 880px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.0)), var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 20px 22px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .title {
+      font-size: clamp(18px, 2.6vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.15);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 18px;
+    }
+
+    @media (min-width: 840px) {
+      .grid {
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 18px;
+        padding: 20px;
+      }
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .section h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--muted);
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: grid;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .row--2 {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .row--3 {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 12px 12px;
+      font-size: 15px;
+      color: var(--text);
+      background: #0d1624;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      outline: none;
+      transition: box-shadow .2s, border-color .2s, transform .08s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 18px rgba(66, 179, 255, 0.25), 0 4px 10px rgba(124, 92, 255, 0.25);
+      transition: transform .06s ease, filter .2s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: none;
+    }
+
+    .swap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+
+    .result {
+      font-size: clamp(18px, 2.4vw, 22px);
+      font-weight: 800;
+      padding: 14px 16px;
+      background: #0c1422;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    footer {
+      padding: 12px 20px 20px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .hint {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="card">
+      <header>
+        <div class="title">
+          🧮 Unit Converter
+          <span class="badge">Length • Weight • Temp</span>
+        </div>
+        <div class="controls">
+          <button id="resetBtn" class="btn secondary" title="Reset all">Reset</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- Left: Inputs -->
+        <section class="section">
+          <h3>Conversion</h3>
+          <div class="row row--3">
+            <div>
+              <label for="category">Category</label>
+              <select id="category">
+                <option value="length">Length</option>
+                <option value="weight">Weight</option>
+                <option value="temperature">Temperature</option>
+              </select>
+            </div>
+            <div>
+              <label for="fromUnit">From</label>
+              <select id="fromUnit"></select>
+            </div>
+            <div>
+              <label for="toUnit">To</label>
+              <select id="toUnit"></select>
+            </div>
+          </div>
+
+          <div class="row row--2" style="margin-top:12px; align-items:end;">
+            <div>
+              <label for="value">Value</label>
+              <input id="value" type="number" placeholder="Enter value" step="any" />
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button id="swapBtn" class="swap" title="Swap units" aria-label="Swap units">⇄</button>
+              <button id="convertBtn" class="btn">Convert</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Output -->
+        <section class="section">
+          <h3>Result</h3>
+          <div id="result" class="result">
+            <span class="muted">Output will appear here</span>
+            <span></span>
+          </div>
+          <div style="margin-top:12px; font-size:12px; color:var(--muted);">
+            Tip: Use the <strong>⇄ swap</strong> button to quickly flip units.
+          </div>
+        </section>
+      </div>
+
+      <footer>
+        <span class="hint">Made for quick, accurate conversions. Fully client‑side.</span>
+        <br>
+        <span class="hint">This unit calculator is made by the contrubution of Akriti,Yashi and Akhil</span></br>
+        </footer>
+        </footer>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // --- Data ---
+    const UNITS = {
+      length: {
+        base: 'm',
+        list: {
+          mm: { label: 'Millimeter (mm)', toBase: v => v / 1000, fromBase: v => v * 1000 },
+          cm: { label: 'Centimeter (cm)', toBase: v => v / 100, fromBase: v => v * 100 },
+          m: { label: 'Meter (m)', toBase: v => v, fromBase: v => v },
+          km: { label: 'Kilometer (km)', toBase: v => v * 1000, fromBase: v => v / 1000 },
+          in: { label: 'Inch (in)', toBase: v => v * 0.0254, fromBase: v => v / 0.0254 },
+          ft: { label: 'Foot (ft)', toBase: v => v * 0.3048, fromBase: v => v / 0.3048 },
+          yd: { label: 'Yard (yd)', toBase: v => v * 0.9144, fromBase: v => v / 0.9144 },
+          mi: { label: 'Mile (mi)', toBase: v => v * 1609.344, fromBase: v => v / 1609.344 },
+        }
+      },
+      weight: {
+        base: 'kg',
+        list: {
+          mg: { label: 'Milligram (mg)', toBase: v => v / 1_000_000, fromBase: v => v * 1_000_000 },
+          g: { label: 'Gram (g)', toBase: v => v / 1000, fromBase: v => v * 1000 },
+          kg: { label: 'Kilogram (kg)', toBase: v => v, fromBase: v => v },
+          t: { label: 'Tonne (t)', toBase: v => v * 1000, fromBase: v => v / 1000 },
+          lb: { label: 'Pound (lb)', toBase: v => v * 0.45359237, fromBase: v => v / 0.45359237 },
+          oz: { label: 'Ounce (oz)', toBase: v => v * 0.028349523125, fromBase: v => v / 0.028349523125 },
+        }
+      },
+      temperature: {
+        
+        list: {
+          C: { label: 'Celsius (°C)' },
+          F: { label: 'Fahrenheit (°F)' },
+          K: { label: 'Kelvin (K)' },
+        }
+      }
+    };
+
+    
+    const categoryEl = document.getElementById('category');
+    const fromEl = document.getElementById('fromUnit');
+    const toEl = document.getElementById('toUnit');
+    const valueEl = document.getElementById('value');
+    const resultEl = document.getElementById('result');
+    const swapBtn = document.getElementById('swapBtn');
+    const convertBtn = document.getElementById('convertBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    
+    function setOptions(selectEl, units) {
+      selectEl.innerHTML = '';
+      Object.entries(units).forEach(([key, meta]) => {
+        const opt = document.createElement('option');
+        opt.value = key; opt.textContent = meta.label; selectEl.appendChild(opt);
+      });
+    }
+
+    function roundNicely(num) {
+      if (!isFinite(num)) return '—';
+      const abs = Math.abs(num);
+      if (abs === 0) return '0';
+      if (abs < 1e-6 || abs >= 1e9) return num.toExponential(6);
+      if (abs < 0.001) return num.toPrecision(6);
+      return Math.round(num * 1e6) / 1e6; 
+    }
+
+    function showResult(textLeft, textRight) {
+      resultEl.firstElementChild.textContent = textLeft;
+      resultEl.lastElementChild.textContent = textRight ?? '';
+    }
+
+    function compute(category, from, to, value) {
+      if (category === 'temperature') {
+        
+        let c; 
+        if (from === 'C') c = value;
+        else if (from === 'F') c = (value - 32) * 5 / 9;
+        else if (from === 'K') c = value - 273.15;
+
+        let out;
+        if (to === 'C') out = c;
+        else if (to === 'F') out = (c * 9 / 5) + 32;
+        else if (to === 'K') out = c + 273.15;
+        return out;
+      }
+
+      const meta = UNITS[category];
+      const toBase = meta.list[from].toBase;
+      const fromBase = meta.list[to].fromBase;
+      return fromBase(toBase(value));
+    }
+
+    function populateUnits() {
+      const cat = categoryEl.value;
+      const units = UNITS[cat].list;
+      setOptions(fromEl, units);
+      setOptions(toEl, units);
+      // sensible defaults
+      if (cat === 'length') { fromEl.value = 'm'; toEl.value = 'km'; }
+      if (cat === 'weight') { fromEl.value = 'kg'; toEl.value = 'lb'; }
+      if (cat === 'temperature') { fromEl.value = 'C'; toEl.value = 'F'; }
+    }
+
+    function convertNow() {
+      const category = categoryEl.value;
+      const from = fromEl.value;
+      const to = toEl.value;
+      const raw = valueEl.value.trim();
+      if (raw === '') { showResult('Please enter a value.', ''); return; }
+      const value = Number(raw);
+      if (!isFinite(value)) { showResult('Invalid number.', ''); return; }
+
+      const out = compute(category, from, to, value);
+      const left = `${roundNicely(value)} ${from}`;
+      const right = `${roundNicely(out)} ${to}`;
+      showResult(left, right);
+    }
+
+    // --- Events ---
+    categoryEl.addEventListener('change', () => { populateUnits(); convertNow(); });
+    fromEl.addEventListener('change', convertNow);
+    toEl.addEventListener('change', convertNow);
+    valueEl.addEventListener('input', () => {
+    
+      if (valueEl.value !== '' && valueEl.value !== '-' && valueEl.value !== '.') convertNow();
+    });
+
+    swapBtn.addEventListener('click', () => {
+      const tmp = fromEl.value; fromEl.value = toEl.value; toEl.value = tmp; convertNow();
+    });
+
+    convertBtn.addEventListener('click', convertNow);
+
+    resetBtn.addEventListener('click', () => {
+      categoryEl.value = 'length';
+      populateUnits();
+      valueEl.value = '';
+      showResult('Output will appear here', '');
+      valueEl.focus();
+    });
+
+    populateUnits();
+    showResult('Output will appear here', '');
+
+  </script>
+</body>
+
+</html>
